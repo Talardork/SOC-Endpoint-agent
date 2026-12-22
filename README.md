@@ -11,7 +11,7 @@ python -m pip install -e ".[test]"
 $env:GROQ_API_KEY = "<your-key>"
 ```
 
-Do not commit API keys. The default model is `llama-3.3-70b-versatile` and can be overridden with `GROQ_MODEL`.
+Do not commit API keys. The default model is `openai/gpt-oss-20b` and can be overridden with `GROQ_MODEL`.
 
 ## Run
 
