@@ -36,7 +36,12 @@ class Finding(BaseModel):
 
 
 class InvestigationResponse(BaseModel):
-    status: Literal["assessed", "inconclusive"]
+    status: Literal[
+        "true_positive",
+        "benign_positive",
+        "false_positive",
+        "inconclusive",
+    ]
     summary: str
     findings: list[Finding] = Field(default_factory=list)
     recommended_actions: list[str] = Field(default_factory=list)

@@ -18,7 +18,7 @@ class StubClient:
         retrieved_chunks: list[RetrievedChunk],
     ) -> InvestigationResponse:
         return InvestigationResponse(
-            status="assessed",
+            status="true_positive",
             summary=f"Assessment for {alert.alert_id}",
             findings=[
                 Finding(
@@ -63,7 +63,7 @@ def test_investigate(monkeypatch):
     response = client.post("/agents/endpoint/investigate", json=payload)
 
     assert response.status_code == 200
-    assert response.json()["status"] == "assessed"
+    assert response.json()["status"] == "true_positive"
     assert response.json()["summary"] == "Assessment for alert-001"
 
 

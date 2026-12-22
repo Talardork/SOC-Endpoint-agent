@@ -21,7 +21,10 @@ st.caption("Read-only prototype: submit mock alerts and review agent + RAG resul
 
 api_url = st.sidebar.text_input(
     "FastAPI base URL",
-    value=os.getenv("SOC_API_URL", DEFAULT_API_URL),
+    value=os.getenv(
+        "SOC_API_URL",
+        st.secrets.get("SOC_API_URL", DEFAULT_API_URL),
+    ),
 )
 top_k = st.sidebar.slider("RAG chunks", min_value=1, max_value=10, value=5)
 
@@ -199,11 +202,22 @@ if st.button("Run endpoint investigation", type="primary", use_container_width=T
             st.error("Investigation request failed")
             st.json(investigation_result)
         else:
-            status = investigation_result.get("status", "unknown")
-            if status == "inconclusive":
-                st.warning(f"Status: {status}")
+            status_labels = {
+                "true_positive": "True Positive",
+                "benign_positive": "Benign Positive",
+                "false_positive": "False Positive",
+                "inconclusive": "Inconclusive",
+            }
+            status = investigation_result.get("status", "inconclusive")
+            status_label = status_labels.get(status, "Inconclusive")
+            if status == "true_positive":
+                st.error(f"Status: {status_label}")
+            elif status == "benign_positive":
+                st.warning(f"Status: {status_label}")
+            elif status == "false_positive":
+                st.info(f"Status: {status_label}")
             else:
-                st.success(f"Status: {status}")
+                st.warning(f"Status: {status_label}")
 
             st.markdown("### Summary")
             st.write(investigation_result.get("summary", "No summary returned."))

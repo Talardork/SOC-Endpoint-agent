@@ -45,7 +45,7 @@ class GroqInvestigationClient:
             "Use retrieved document citations in your citations field only when "
             "the corresponding retrieved chunk supports your statement. "
             "Return one JSON object matching this schema: "
-            '{"status":"assessed|inconclusive","summary":"string","findings":'
+            '{"status":"true_positive|benign_positive|false_positive|inconclusive","summary":"string","findings":'
             '[{"statement":"string","evidence_references":["string"],'
             '"certainty":"observed|hypothesis|inconclusive"}],'
             '"recommended_actions":["string"],"evidence_gaps":["string"],'
