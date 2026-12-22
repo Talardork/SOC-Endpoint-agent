@@ -58,6 +58,25 @@ Open `http://localhost:8501`. The dashboard submits mock alerts to FastAPI and
 shows both the investigation response and retrieved RAG chunks. Set `SOC_API_URL`
 if FastAPI is running at a URL other than `http://127.0.0.1:8000`.
 
+## Free split deployment
+
+The repository includes a Render Blueprint (`render.yaml`) for the FastAPI API and
+Streamlit Community Cloud configuration for the dashboard.
+
+1. In Render, create a Blueprint from this repository and set `GROQ_API_KEY` in
+   the `soc-endpoint-api` service environment.
+2. Copy the deployed API URL (for example,
+   `https://soc-endpoint-api.onrender.com`).
+3. In Streamlit Community Cloud, create an app from this repository using
+   `dashboard.py` as the main file.
+4. In Streamlit Community Cloud, add this app secret:
+
+   ```toml
+   SOC_API_URL = "https://YOUR-SERVICE.onrender.com"
+   ```
+
+Free service availability and usage limits vary by provider and account.
+
 ## Test
 
 ```powershell
