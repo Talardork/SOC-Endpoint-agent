@@ -2,6 +2,38 @@
 
 Read-only FastAPI prototype for the endpoint security agent. It accepts a normalised mock endpoint alert and sends it to Groq for evidence-grounded investigation output.
 
+## Code Structure
+
+- `app/main.py` - FastAPI application, health and investigation routes, and RAG/search composition.
+- `app/schemas.py` - Pydantic request and response models for alerts, findings, knowledge chunks, and search.
+- `app/rag.py` - standard-library local TF-IDF index and Markdown runbook retrieval.
+- `app/groq_client.py` - Groq OpenAI-compatible client and evidence-grounded JSON investigation prompts.
+- `dashboard.py` - Streamlit UI for mock alerts, log uploads, RAG search, and investigation results.
+- `knowledge/` - Markdown SOC runbooks and SOPs indexed by the local retriever.
+- `tests/test_main.py` - API and RAG tests using FastAPI's test client.
+- [SOC_Endpoint_Agent_Code_Structure.pdf](SOC_Endpoint_Agent_Code_Structure.pdf) - downloadable architecture and code structure guide for this repository.
+
+The dashboard submits alerts to the FastAPI API. FastAPI retrieves relevant local knowledge, includes it in a Groq prompt with the alert, and validates the model's structured JSON response before returning it.
+
+### Runtime flow
+
+```text
+Streamlit dashboard
+        |
+        | HTTP
+        v
+FastAPI routes
+        |
+        +-- Local TF-IDF knowledge search
+        |
+        +-- Groq/OpenAI-compatible investigation client
+                |
+                v
+        Structured Pydantic investigation response
+```
+
+The backend exposes `GET /health`, `POST /knowledge/search`, and `POST /agents/endpoint/investigate`. The knowledge retriever indexes `knowledge/*.md` at application startup. Alert text and retrieved documents are treated as untrusted prompt data.
+
 ## Setup
 
 ```powershell
