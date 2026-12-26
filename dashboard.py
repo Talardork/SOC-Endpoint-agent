@@ -17,16 +17,13 @@ st.set_page_config(
 )
 
 st.title("SOC Endpoint Investigation Dashboard")
-st.caption("Read-only prototype: submit mock alerts and review agent + RAG results.")
+st.caption("Read-only prototype: upload logs and review agent + RAG results.")
 
-api_url = st.sidebar.text_input(
-    "FastAPI base URL",
-    value=os.getenv(
-        "SOC_API_URL",
-        st.secrets.get("SOC_API_URL", DEFAULT_API_URL),
-    ),
+api_url = os.getenv(
+    "SOC_API_URL",
+    st.secrets.get("SOC_API_URL", DEFAULT_API_URL),
 )
-top_k = st.sidebar.slider("RAG chunks", min_value=1, max_value=10, value=5)
+top_k = 5
 
 
 def post_json(url: str, payload: dict) -> tuple[bool, dict | str]:
@@ -94,50 +91,8 @@ with st.sidebar:
     except httpx.RequestError as exc:
         st.error(f"FastAPI is unreachable: {exc}")
 
-st.subheader("Mock endpoint alert")
-
-col1, col2 = st.columns(2)
-with col1:
-    alert_id = st.text_input("Alert ID", value="mock-alert-001")
-    source = st.text_input("Source", value="mock")
-    title = st.text_input("Alert title", value="Suspicious PowerShell activity")
-    severity = st.selectbox(
-        "Severity",
-        ["informational", "low", "medium", "high", "critical"],
-        index=3,
-    )
-with col2:
-    endpoint_id = st.text_input("Endpoint ID", value="device-001")
-    endpoint_name = st.text_input("Endpoint name", value="WS-FIN-01")
-    endpoint_user = st.text_input("Endpoint user", value="jsmith")
-    description = st.text_area(
-        "Description",
-        value="PowerShell launched by an unusual parent process and ran an encoded command.",
-        height=120,
-    )
-
-evidence_text = st.text_area(
-    "Evidence JSON",
-    value=json.dumps(
-        [
-            {
-                "source": "mock",
-                "type": "process",
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-                "data": {
-                    "process_name": "powershell.exe",
-                    "parent_process": "winword.exe",
-                    "command_line": "[mocked encoded command]",
-                },
-            }
-        ],
-        indent=2,
-    ),
-    height=220,
-)
-
 uploaded_logs = st.file_uploader(
-    "Upload log files",
+    "Prototype: upload logs — logs will be provided to this app via APIs of SIEM tools",
     type=["log", "txt", "csv", "json"],
     accept_multiple_files=True,
     help="UTF-8 text/log/CSV/JSON files up to 5 MB each. Text is limited to 20,000 characters per file.",
@@ -152,31 +107,32 @@ if uploaded_logs:
     )
 
 if st.button("Run endpoint investigation", type="primary", use_container_width=True):
-    try:
-        evidence = json.loads(evidence_text)
-        if not isinstance(evidence, list):
-            st.error("Evidence JSON must be a JSON array.")
-            st.stop()
-    except json.JSONDecodeError as exc:
-        st.error(f"Evidence JSON is invalid: {exc}")
+    if not uploaded_logs:
+        st.error("Upload at least one log file to run an investigation.")
         st.stop()
 
+    evidence = []
     for uploaded_file in uploaded_logs or []:
         uploaded_evidence = uploaded_log_evidence(uploaded_file)
         if uploaded_evidence is not None:
             evidence.append(uploaded_evidence)
+    if not evidence:
+        st.error("No valid log files were available for investigation.")
+        st.stop()
 
+    title = "Uploaded endpoint logs"
+    description = "Investigate the uploaded endpoint log evidence."
     alert = {
-        "alert_id": alert_id,
-        "source": source,
+        "alert_id": "uploaded-logs",
+        "source": "dashboard-upload",
         "received_at": datetime.now(timezone.utc).isoformat(),
         "title": title,
         "description": description,
-        "severity": severity,
+        "severity": "high",
         "endpoint": {
-            "id": endpoint_id,
-            "name": endpoint_name or None,
-            "user": endpoint_user or None,
+            "id": "uploaded-log-source",
+            "name": None,
+            "user": None,
             "tags": {},
         },
         "evidence": evidence,
